@@ -8,6 +8,12 @@ import google.generativeai as genai
 import pdfplumber
 import json
 
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE_DIR = os.path.join(BASE_DIR, "templates")
@@ -16,10 +22,10 @@ app = Flask(__name__, template_folder=TEMPLATE_DIR)
 print("Flask is using templates from:", TEMPLATE_DIR)
 print("Templates found:", os.listdir(TEMPLATE_DIR))
 
-app.secret_key = "super-secret-key"
+app.secret_key = os.environ.get("FLASK_SECRET_KEY", "dev-only-change-me")
 
-# 🔐 CONFIGURE GEMINI (PUT YOUR KEY HERE)
-genai.configure(api_key="AIzaSyB7suCTeJMV_6xQj3E2-JP0x6gBf-nWJAA")
+# 🔐 CONFIGURE GEMINI (key is read from the GEMINI_API_KEY environment variable)
+genai.configure(api_key=os.environ.get("GEMINI_API_KEY"))
 model = genai.GenerativeModel("gemini-2.5-flash")
 
 # ============================================================================
